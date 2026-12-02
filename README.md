@@ -4,6 +4,8 @@
 
 Works with **Claude Code** as the builder and **Antigravity CLI (`agy`)** or **Gemini CLI (`gemini`)** as the checker. Written in PowerShell 7: no bash, no WSL.
 
+Also listed (free) on Agensi: https://www.agensi.io/skills/safe-merge-loop-cross-model-code-review-gate
+
 ---
 
 ## Why
