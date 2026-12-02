@@ -1,6 +1,8 @@
 ---
 name: safe-merge-loop
 description: Windows-first build-and-check loop. Claude builds a change in an isolated git worktree, a different model (Gemini CLI, or Antigravity CLI) reviews the diff, and nothing goes near main until the checker's last line is exactly SAFE TO MERGE. At most 3 fix rounds, then it hands off to the human. Every round is logged in plain English. Use when the user asks for a safe change, a gated change, a cross-model check, "build it and have Gemini check it", or "safe merge loop".
+license: MIT
+compatibility: Windows with PowerShell 7, git and Claude Code. Needs one checker CLI installed and signed in (Antigravity CLI agy, or Gemini CLI). The checker CLI sends the reviewer prompt and the diff to its model provider; the helper script itself makes no network calls.
 ---
 
 # Safe Merge Loop (v0.1, Windows / PowerShell 7)
