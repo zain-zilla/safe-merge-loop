@@ -1,18 +1,19 @@
 #Requires -Version 7.0
 <#
-safe-merge-loop helper (v0). Runs the mechanical parts of the loop so nothing
+safe-merge-loop helper (v0.2). Runs the mechanical parts of the loop so nothing
 depends on shell variables surviving between the agent's commands.
 State lives in <repo-parent>\sml-runs\<repo>-<slug>\state.json.
 
 Commands:
-  start  -Slug <slug> -Task "<task>" [-Base main] [-MaxRounds 3] [-Checker gemini|agy] [-TimeoutSec 600]
+  start  -Slug <slug> -Task "<task>" [-Base main] [-MaxRounds 3] [-Checker agy|gemini] [-TimeoutSec 600]
   check  -Slug <slug>
   log    -Slug <slug> -Text "<note to append>"
   finish -Slug <slug> -Reason "<why the builder is handing off>"
   status -Slug <slug>
 
-Checkers: gemini = Gemini CLI (default, tested flags). agy = Antigravity CLI (experimental:
-its headless mode has had bugs with piped output, so an empty answer or a hang stops the run).
+Checkers: agy = Antigravity CLI (default since v0.2; tested on real runs). gemini = Gemini CLI
+(built from its documented flags, not yet tested). Either way, an error, an empty answer or a hang
+stops the run and hands off (fail closed).
 
 Exit codes: 0 = SAFE TO MERGE, 3 = fix needed (run check again after a new commit),
             1 = handed to human, 2 = usage or setup error.
@@ -30,7 +31,7 @@ param(
   [ValidateRange(1, 5)]
   [int]$MaxRounds = 3,
   [ValidateSet('gemini', 'agy')]
-  [string]$Checker = 'gemini',
+  [string]$Checker = 'agy',
   [ValidateRange(30, 3600)]
   [int]$TimeoutSec = 600,
   [string]$Text,
@@ -49,7 +50,7 @@ $ShortP   = 'Follow the reviewer instructions at the top of the input above. Rev
 # How each checker is called. The prompt + diff always go in through stdin.
 $CheckerProfiles = @{
   gemini = @{ Label = 'Gemini CLI';       Args = @('-p', $ShortP, '--approval-mode', 'plan', '-o', 'text') }
-  agy    = @{ Label = 'Antigravity CLI';  Args = @('--mode', 'plan') }   # agy ignores stdin when -p is given, so no -p here
+  agy    = @{ Label = 'Antigravity CLI';  Args = @('--mode', 'plan', '--disable-slash-commands') }   # agy ignores stdin when -p is given, so no -p here; no slash/skill expansion of diff text
 }
 
 function Invoke-Checker([string]$Name, [string]$Payload, [int]$Timeout, [string]$WorkDir) {

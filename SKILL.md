@@ -1,13 +1,13 @@
 ---
 name: safe-merge-loop
-description: Windows-first build-and-check loop. Claude builds a change in an isolated git worktree, a different model (Gemini CLI, or Antigravity CLI) reviews the diff, and nothing goes near main until the checker's last line is exactly SAFE TO MERGE. At most 3 fix rounds, then it hands off to the human. Every round is logged in plain English. Use when the user asks for a safe change, a gated change, a cross-model check, "build it and have Gemini check it", or "safe merge loop".
+description: Windows-first build-and-check loop. Claude builds a change in an isolated git worktree, a different model (Antigravity CLI agy by default, or Gemini CLI) reviews the diff, and nothing goes near main until the checker's last line is exactly SAFE TO MERGE. At most 3 fix rounds, then it hands off to the human. Every round is logged in plain English. Use when the user asks for a safe change, a gated change, a cross-model check, "build it and have Gemini check it", or "safe merge loop".
 license: MIT
 compatibility: Windows with PowerShell 7, git and Claude Code. Needs one checker CLI installed and signed in (Antigravity CLI agy, or Gemini CLI). The checker CLI sends the reviewer prompt and the diff to its model provider; the helper script itself makes no network calls.
 ---
 
-# Safe Merge Loop (v0.1, Windows / PowerShell 7)
+# Safe Merge Loop (v0.2, Windows / PowerShell 7)
 
-You are the **builder**. Gemini CLI (`gemini`, default) or Antigravity CLI (`agy`) is the **checker**. You never grade your own work.
+You are the **builder**. Antigravity CLI (`agy`, default) or Gemini CLI (`gemini`) is the **checker**. You never grade your own work.
 The helper script `scripts/sml.ps1` (in this skill's folder) does every mechanical step and keeps the state in a file, so nothing depends on shell variables surviving between your commands.
 
 ## Rules (never break these)
@@ -32,13 +32,13 @@ Exit codes **1** and **3** are **normal results, not failures**, even though you
 - **Task**: what to build or fix, in one or two sentences.
 - **Base**: base branch (default `main`).
 - **Max rounds**: default 3, allowed 1–5.
-- **Checker**: `gemini` (default) or `agy`. Use `agy` only if the user asks for it or doesn't have `gemini`. It's **experimental**: its headless mode has had bugs with piped output, so an empty answer or a hang stops the run and hands off.
+- **Checker**: `agy` (default) or `gemini`. Use `gemini` only if the user asks for it or doesn't have `agy`; that path is built from Gemini CLI's documented flags but not yet tested. With either checker, an error, an empty answer or a hang stops the run and hands off.
 - **Timeout**: seconds per check, default 600 (30–3600).
 - **Slug**: a short kebab-case name made from the task, e.g. `fix-date-sort`.
 
 ## Step 1: Start
 ```
-... sml.ps1 start -Slug <slug> -Task "<task>" [-Base main] [-MaxRounds 3] [-Checker gemini|agy] [-TimeoutSec 600]
+... sml.ps1 start -Slug <slug> -Task "<task>" [-Base main] [-MaxRounds 3] [-Checker agy|gemini] [-TimeoutSec 600]
 ```
 This checks PowerShell 7, a clean repo, the base branch and the chosen checker CLI, then creates:
 - the **worktree** `<repo>-sml-<slug>` on branch `sml/<slug>` (next to the repo)
