@@ -2,7 +2,7 @@
 
 **A Windows-first agent skill: Claude builds a change in an isolated git worktree, a different model checks it, and nothing goes near `main` until the checker's last line is exactly `SAFE TO MERGE`.**
 
-Works with **Claude Code** as the builder and **Antigravity CLI (`agy`)** or **Gemini CLI (`gemini`)** as the checker. Written in PowerShell 7: no bash, no WSL.
+Works with **Claude Code** as the builder and **Antigravity CLI (`agy`, default since v0.2)** or **Gemini CLI (`gemini`)** as the checker. Written in PowerShell 7: no bash, no WSL.
 
 Also listed (free) on Agensi: https://www.agensi.io/skills/safe-merge-loop-cross-model-code-review-gate
 
@@ -48,8 +48,8 @@ Every round goes into a plain-English **`REVIEW-LOG.md`**, next to the exact dif
 - **git**
 - **Claude Code** (the builder)
 - **One checker CLI**, installed and signed in:
-  - **Antigravity CLI** (`agy`): use `Checker: agy`. **Tested** (agy 1.5.19).
-  - **Gemini CLI** (`gemini`): the default. Built from its documented flags, **not yet tested** with the real CLI.
+  - **Antigravity CLI** (`agy`): the **default** checker. **Tested** on real runs (Windows, Dec 2026).
+  - **Gemini CLI** (`gemini`): use `Checker: gemini`. Built from its documented flags, **not yet tested** with the real CLI.
 
 ## Install
 
@@ -62,10 +62,10 @@ Claude Code picks up the skill from `SKILL.md` in that folder. Start a new Claud
 
 In Claude Code, inside your repo:
 ```
-Use the safe-merge-loop skill. Checker: agy. Slug: fix-date-sort.
+Use the safe-merge-loop skill. Slug: fix-date-sort.
 Task: <what to build or fix>. <how to check it, e.g. "python test_notes.py must pass">.
 ```
-Optional: `Max rounds: 1-5`, `Base: <branch>`, `Timeout: <seconds>`.
+Optional: `Checker: gemini` (default is `agy`), `Max rounds: 1-5`, `Base: <branch>`, `Timeout: <seconds>`.
 
 **Your job while it runs:** approve edits only inside `<repo>-sml-<slug>\`, and never approve a merge. When it passes, run the merge commands it shows you.
 
@@ -103,7 +103,7 @@ Codes 1 and 3 are normal results. Some terminals label them "failed".
 - Don't run it on code you aren't allowed to share with those providers.
 - It never asks for, prints or stores API keys.
 
-## Limits (v0.1)
+## Limits (v0.2)
 
 - Windows + PowerShell 7 only (macOS/Linux not tested).
 - One checker per run: no panels or voting.
@@ -119,6 +119,11 @@ Codes 1 and 3 are normal results. Some terminals label them "failed".
 | `scripts/sml.ps1` | Does every mechanical step and keeps state in `state.json` |
 | `checker-prompt.template.md` | The reviewer prompt (locked during a run) |
 | `demo/make-pebble-notes.ps1` | Builds the made-up demo repo |
+
+## Changelog
+
+- **v0.2 (Dec 2026):** `agy` (Antigravity CLI) is now the **default checker**, since it's the tested path. The agy checker also runs with `--disable-slash-commands`, so text in a diff can't trigger slash commands or skills. Gemini CLI is still available with `Checker: gemini`.
+- **v0.1 (Dec 2026):** first release.
 
 ## License
 
